@@ -3,12 +3,18 @@ import prisma from "@/lib/db";
 import { orderSchema } from "@/lib/schemas";
 import { serverError, validationError } from "@/utils/responses";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    // Default page size to avoid unbounded payloads under load
+    const searchParams = request.nextUrl?.searchParams;
+    const limit = searchParams ? searchParams.get("limit") : null;
+    const take = limit ? Math.min(Math.max(parseInt(limit, 10) || 50, 1), 100) : 50;
+
     // DELETE /api/orders/[id] soft-deletes by flipping status to "CANCELLED",
     // so exclude cancelled rows here so deleted orders disappear from the UI.
     const orders = await prisma.order.findMany({
       where: { status: { not: "CANCELLED" } },
+      take,
       include: {
         orderItems: {
           include: { productVariant: true, unit: true },
