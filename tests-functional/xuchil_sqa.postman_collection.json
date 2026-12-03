@@ -1,0 +1,318 @@
+{
+  "info": {
+    "_postman_id": "a98e3b4d-17bc-499b-9801-b54130f14d87",
+    "name": "Xuchil API - Pruebas de Contrato e Integración",
+    "description": "Colección de pruebas de integración para endpoints principales de Xuchil (salud, autenticación, inventario y órdenes).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "sessionToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdOrderId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Esquema JSON de /api/health válido', function () {",
+              "    const schema = {",
+              "        type: 'object',",
+              "        required: ['database', 'nodeEnv', 'deploymentModel'],",
+              "        properties: {",
+              "            sessionSecretConfigured: { type: 'boolean' },",
+              "            database: { type: 'string', enum: ['ok', 'error', 'unknown'] },",
+              "            corsOriginsConfigured: { type: 'boolean' },",
+              "            nodeEnv: { type: 'string' },",
+              "            deploymentModel: { type: 'string' }",
+              "        }",
+              "    };",
+              "    pm.response.to.have.jsonSchema(schema);",
+              "});",
+              "pm.test('Base de datos conectada', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.database).to.eql('ok');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Login con credenciales inválidas (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"noexiste@xuchil.com\",\n  \"password\": \"PasswordInvalido123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 401 Unauthorized', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Retorna mensaje de error', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('error');",
+              "    pm.expect(json.error).to.include('Invalid');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Acceso denegado a ruta protegida sin sesión (401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 401 o 403 sin sesión admin', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Login válido y captura de cookie de sesión",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@xuchil.com\",\n  \"password\": \"Admin123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Respuesta ok y cookie de sesión guardada', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.ok).to.eql(true);",
+              "    const cookie = pm.cookies.get('session');",
+              "    if (cookie) {",
+              "        pm.collectionVariables.set('sessionToken', cookie);",
+              "        pm.expect(cookie).to.be.a('string').and.not.empty;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Resumen de inventario",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/inventory/summary",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "inventory", "summary"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Retorna arreglo de inventario', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Crear orden válida (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientName\": \"Cliente Prueba\",\n  \"addressText\": \"Av. Tecnológico 123\",\n  \"deliveryDate\": \"2026-12-15T10:00:00.000Z\",\n  \"deliveryVariant\": \"MAIL\",\n  \"status\": \"SCHEDULED\",\n  \"notes\": \"Orden de prueba de integración\",\n  \"orderItems\": [\n    { \"productVariantId\": 1, \"quantity\": 2, \"unitId\": 5 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Guarda createdOrderId para la siguiente petición', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('id');",
+              "    pm.collectionVariables.set('createdOrderId', json.id.toString());",
+              "});",
+              "pm.test('Campos de la orden creada coinciden', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.clientName).to.eql('Cliente Prueba');",
+              "    pm.expect(json.status).to.eql('SCHEDULED');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Crear orden con payload inválido (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientName\": \"\",\n  \"deliveryDate\": \"fecha-invalida\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Incluye detalle de validación', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('error');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Listar órdenes y verificar orden creada (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('La orden creada aparece en la lista', function () {",
+              "    const orders = pm.response.json();",
+              "    pm.expect(orders).to.be.an('array');",
+              "    const targetId = parseInt(pm.collectionVariables.get('createdOrderId'), 10);",
+              "    if (targetId) {",
+              "        const match = orders.find(o => o.id === targetId);",
+              "        pm.expect(match).to.not.be.undefined;",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "file": "src/app/api/step-executions/[stepId]/[action]/route.ts",
+    "name": "POST",
+    "line": 10,
+    "cyclomaticComplexity": 47,
+    "predicateNodes": 46,
+    "loc": 266
+  },
+  {
+    "file": "src/app/api/process-runs/[id]/finish/route.ts",
+    "name": "POST",
+    "line": 11,
+    "cyclomaticComplexity": 35,
+    "predicateNodes": 34,
+    "loc": 172
+  },
+  {
+    "file": "src/app/api/orders/[id]/status/route.ts",
+    "name": "PUT",
+    "line": 7,
+    "cyclomaticComplexity": 33,
+    "predicateNodes": 32,
+    "loc": 183
+  },
+  {
+    "file": "src/app/api/orders/[id]/status/route.ts",
+    "name": "anonymous",
+    "line": 66,
+    "cyclomaticComplexity": 25,
+    "predicateNodes": 24,
+    "loc": 114
+  },
+  {
+    "file": "src/app/api/users/route.ts",
+    "name": "POST",
+    "line": 56,
+    "cyclomaticComplexity": 23,
+    "predicateNodes": 22,
+    "loc": 105
+  },
+  {
+    "file": "src/app/api/inventory/items/[id]/restock/route.ts",
+    "name": "POST",
+    "line": 7,
+    "cyclomaticComplexity": 18,
+    "predicateNodes": 17,
+    "loc": 86
+  },
+  {
+    "file": "src/app/api/users/route.ts",
+    "name": "PUT",
+    "line": 162,
+    "cyclomaticComplexity": 18,
+    "predicateNodes": 17,
+    "loc": 84
+  },
+  {
+    "file": "src/app/api/process-runs/[id]/reserve/route.ts",
+    "name": "POST",
+    "line": 8,
+    "cyclomaticComplexity": 14,
+    "predicateNodes": 13,
+    "loc": 96
+  },
+  {
+    "file": "src/lib/consumption.ts",
+    "name": "consumeForStep",
+    "line": 45,
+    "cyclomaticComplexity": 13,
+    "predicateNodes": 12,
+    "loc": 127
+  },
+  {
+    "file": "src/app/api/logbook/process-runs/route.ts",
+    "name": "GET",
+    "line": 7,
+    "cyclomaticComplexity": 12,
+    "predicateNodes": 11,
+    "loc": 69
+  },
+  {
+    "file": "src/app/api/product-variants/route.ts",
+    "name": "POST",
+    "line": 69,
+    "cyclomaticComplexity": 12,
+    "predicateNodes": 11,
+    "loc": 64
+  },
+  {
+    "file": "src/app/api/users/[id]/route.ts",
+    "name": "PUT",
+    "line": 44,
+    "cyclomaticComplexity": 12,
+    "predicateNodes": 11,
+    "loc": 50
+  },
+  {
+    "file": "src/app/api/template-steps/[id]/route.ts",
+    "name": "PUT",
+    "line": 7,
+    "cyclomaticComplexity": 11,
+    "predicateNodes": 10,
+    "loc": 76
+  },
+  {
+    "file": "src/lib/availability.ts",
+    "name": "getRawMaterialAvailability",
+    "line": 29,
+    "cyclomaticComplexity": 11,
+    "predicateNodes": 10,
+    "loc": 53
+  },
+  {
+    "file": "src/app/api/auth/login/route.ts",
+    "name": "POST",
+    "line": 7,
+    "cyclomaticComplexity": 10,
+    "predicateNodes": 9,
+    "loc": 57
+  }
+]
